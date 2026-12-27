@@ -37,8 +37,8 @@ class ChatHandler:
         """
         resources_config = config['resources']
 
-        # @Todo: Initialize chat history
-        self._chat_history = None
+        # Initialize chat history
+        self._chat_history = []
 
         # Initialize and load models
         self.__initialize_embedding_model(resources_config['embedding'])

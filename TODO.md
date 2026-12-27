@@ -14,7 +14,7 @@ We are mainly going to implement some snippets of code in the `ChatHandler` clas
 
 ### General
 
-- [ ] **Initialize chat history**  
+- [x] **Initialize chat history**  
   In the constructor, ensure the chat history is properly initialized to handle ongoing conversations, by creating an
   empty list for simplicity.
 
