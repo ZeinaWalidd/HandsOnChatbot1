@@ -166,12 +166,15 @@ class ChatHandler:
             if filename.endswith(".pdf"):  # Check if the file is a PDF
                 file_path = os.path.join(docs_dir, filename)
 
-                # @todo: Load pages of a pdf document using PyPDFLoader
-                # @todo: Create PDF loader
+                # Load pages of a pdf document using PyPDFLoader
+                # Create PDF loader
+                loader = PyPDFLoader(file_path, mode="page")
 
-                # @todo: Load document
+                # Load document
+                documents = loader.load()
 
-                # @todo: Append to _docs
+                # Append to _docs
+                self._docs.extend(documents)
 
         logger.info('Length of loaded documents: %s', len(self._docs))
         logger.info('Sample document: %s', self._docs[0])
@@ -188,9 +191,15 @@ class ChatHandler:
 
         # @todo: Split documents using RecursiveCharacterTextSplitter
         # @todo: Initialize splitter
+        text_splitter = RecursiveCharacterTextSplitter(
+                    chunk_size=chunk_size,
+                    chunk_overlap=chunk_overlap,
+                    separators=separators,
+                    length_function=length_function
+                )
 
         # @todo: Split documents
-        self._docs = []  # To be replaced
+        self._docs = text_splitter.split_documents(self._docs)
 
         logger.info('Length of loaded documents [after splitting]: %s', len(self._docs))
         logger.info('Sample document [after splitting]: %s', self._docs[0])

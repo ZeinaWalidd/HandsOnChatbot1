@@ -41,11 +41,11 @@ We are mainly going to implement some snippets of code in the `ChatHandler` clas
 
 ### Document Handling
 
-- [ ] **Load pages of a PDF document using PyPDFLoader**  
+- [x] **Load pages of a PDF document using PyPDFLoader**  
   In the `__load_documents()` method, make sure the PyPDFLoader properly loads PDF documents from the directory.
     - Resource: https://python.langchain.com/docs/integrations/document_loaders/pypdfloader/
 
-- [ ] **Split documents using RecursiveCharacterTextSplitter**  
+- [x] **Split documents using RecursiveCharacterTextSplitter**  
   Split the loaded documents into manageable chunks using the RecursiveCharacterTextSplitter to improve the quality of
   document retrieval.
     -
