@@ -119,11 +119,11 @@ For the following tasks the following resources will be useful:
 
 ### Chat Function
 
-- [ ] **Invoke Chain using input variables**  
+- [x] **Invoke Chain using input variables**  
   In the `chat()` method, ensure the retrieval chain is invoked correctly using the user's input and chat history.
 
-- [ ] **Update chat history**  
+- [x] **Update chat history**  
   After generating a response, update the chat history with both the user's input and the AI's response.
 
-- [ ] **Return the response**  
+- [x] **Return the response**  
   Ensure that the chatbot returns the AI-generated response to the user after processing.

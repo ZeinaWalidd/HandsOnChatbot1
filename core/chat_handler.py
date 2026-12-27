@@ -64,8 +64,11 @@ class ChatHandler:
         Returns:
             str: The AI-generated response based on the input and chat history.
         """
-        # @todo: Invoke Chain using input variables
-        response = {}  # To be replaced
+        # Invoke Chain using input variables
+        response = self._retrieval_chain.invoke({
+            "input": prompt,
+            "chat_history": self._chat_history
+        })
 
         # Log user input
         logger.info('User input: %s', prompt)
@@ -79,7 +82,8 @@ class ChatHandler:
         for i, doc in enumerate(relevant_documents, 1):
             logger.info('Relevant Document %d: %s', i, doc)
 
-        # @Todo: Update chat history
+        # Update chat history
+        self.__update_chat_history(prompt, answer)
 
         # Return the response
         return answer
@@ -168,7 +172,7 @@ class ChatHandler:
 
                 # Load pages of a pdf document using PyPDFLoader
                 # Create PDF loader
-                loader = PyPDFLoader(file_path, mode="page")
+                loader = PyPDFLoader(file_path)
 
                 # Load document
                 documents = loader.load()
@@ -221,7 +225,7 @@ class ChatHandler:
         # Use a vectorstore as a retriever
         k = config.get('k', 2)
         self._retriever = self._vector_store.as_retriever(
-            search_kwargs={'k', k}
+            search_kwargs={'k': k}
         )
 
         logger.info('Retriever initialized successfully.')

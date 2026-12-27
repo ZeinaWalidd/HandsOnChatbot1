@@ -1,0 +1,13 @@
+services:
+  chatbot:
+    build: .
+    container_name: hands-on-chatbot
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      - ./models:/app/models:ro
+      - ./data/docs:/app/data/docs:ro
+
+    restart: unless-stopped

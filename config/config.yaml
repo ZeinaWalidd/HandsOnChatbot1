@@ -31,13 +31,13 @@ handler:
     llm:
       model:
         path: './models/llm'
-        name: 'gemma-2-9b-it-Q5_K_M.gguf'
+        name: 'gemma-2-2b-it-Q5_K_M.gguf'
       temperature: 0.2
       max_tokens: 100
       backend: 'llamacpp'
       llamacpp:
         use_mmap: False
-        n_gpu_layers: 8
+        n_gpu_layers: 0
         n_batch: 100
         verbose: True
         streaming: True
