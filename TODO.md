@@ -55,7 +55,7 @@ We are mainly going to implement some snippets of code in the `ChatHandler` clas
 
 ### Retriever Initialization
 
-- [ ] **Initialize vector store**  
+- [x] **Initialize vector store**  
   Ensure that the FAISS vector store is correctly initialized with the loaded documents and embedding model. This will
   be used to retrieve relevant documents during conversations.
     - Vector Store: https://python.langchain.com/docs/integrations/vectorstores/faiss/

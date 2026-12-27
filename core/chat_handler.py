@@ -146,7 +146,7 @@ class ChatHandler:
 
         # Initialize Embedding Model using configurations
         self._embedding_model = HuggingFaceEmbeddings(
-            model_path=model_path, 
+            model_name=model_path, 
             model_kwargs=model_kwargs, 
             encode_kwargs=encode_kwargs
         )
@@ -189,8 +189,8 @@ class ChatHandler:
         chunk_overlap = config.get('chunk_overlap', 150)
         length_function = len
 
-        # @todo: Split documents using RecursiveCharacterTextSplitter
-        # @todo: Initialize splitter
+        # Split documents using RecursiveCharacterTextSplitter
+        # Initialize splitter
         text_splitter = RecursiveCharacterTextSplitter(
                     chunk_size=chunk_size,
                     chunk_overlap=chunk_overlap,
@@ -198,7 +198,7 @@ class ChatHandler:
                     length_function=length_function
                 )
 
-        # @todo: Split documents
+        # Split documents
         self._docs = text_splitter.split_documents(self._docs)
 
         logger.info('Length of loaded documents [after splitting]: %s', len(self._docs))
@@ -212,11 +212,19 @@ class ChatHandler:
             config (Dict[str, Any]): Configuration for the vector store, including the number of top-k results.
         """
         logger.info('Initializing retriever ...')
-        # @todo: Initialize FAISS vector store
+        # Initialize FAISS vector store
+        self._vector_store = FAISS.from_documents(
+            documents=self._docs,
+            embedding=self._embedding_model
+        )
 
-        # @todo: Use a vectorstore as a retriever
+        # Use a vectorstore as a retriever
         k = config.get('k', 2)
-        self._retriever = None  # To be replaced
+        self._retriever = self._vector_store.as_retriever(
+            search_kwargs={'k', k}
+        )
+
+        logger.info('Retriever initialized successfully.')
 
     def __initialize_prompts(self, config: Dict[str, str]) -> None:
         """
