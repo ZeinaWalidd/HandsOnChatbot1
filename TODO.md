@@ -103,15 +103,15 @@ For the following tasks the following resources will be useful:
 
 ### Chain Initialization
 
-- [ ] **Create history-aware retriever**  
+- [x] **Create history-aware retriever**  
   Use `create_history_aware_retriever()` to implement a retriever that takes chat history into account when retrieving
   documents.
 
-- [ ] **Create question answer chain**  
+- [x] **Create question answer chain**  
   Use `create_stuff_documents_chain()` to establish a question-answering chain that processes retrieved documents and
   user queries.
 
-- [ ] **Create retrieval chain**  
+- [x] **Create retrieval chain**  
   Complete the setup of the retrieval chain using `create_retrieval_chain()` to combine the history-aware retriever and
   the question-answer chain.
 

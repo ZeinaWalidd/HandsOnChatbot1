@@ -255,12 +255,24 @@ class ChatHandler:
         Initializes the retrieval chain using history-aware retrieval and question answer chain.
         """
         logger.info('Initializing chain ...')
-        # @todo: Create history aware retriever (Use: create_history_aware_retriever)
+        # Create history aware retriever (Use: create_history_aware_retriever)
+        self._history_aware_retriever = create_history_aware_retriever(
+            self._llm,
+            self._retriever,
+            self._contextualize_prompt_template
+        )
 
-        # @todo: Create question answer chain (Use: create_stuff_documents_chain)
+        # Create question answer chain (Use: create_stuff_documents_chain)
+        self._qa_chain = create_stuff_documents_chain(
+            self._llm,
+            self._qa_prompt_template
+        )
 
-        # @todo: Create retrieval chain (Use: create_retrieval_chain)
-        self._retrieval_chain = None  # To be replaced
+        # Create retrieval chain (Use: create_retrieval_chain)
+        self._retrieval_chain = create_retrieval_chain(
+            self._history_aware_retriever,
+            self._qa_chain
+        )  
 
     def __update_chat_history(self, user_input: str, response: str) -> None:
         """
