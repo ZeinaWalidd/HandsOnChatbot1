@@ -91,11 +91,11 @@ For the following tasks the following resources will be useful:
 
 ### Prompts Initialization
 
-- [ ] **Initialize contextualize prompt template using ChatPromptTemplate**  
+- [x] **Initialize contextualize prompt template using ChatPromptTemplate**  
   Use the `ChatPromptTemplate` to initialize the prompt template for the contextualization task (handling the chat
   history and context).
 
-- [ ] **Initialize question answer prompt template using ChatPromptTemplate**  
+- [x] **Initialize question answer prompt template using ChatPromptTemplate**  
   Similarly, initialize the prompt template for question answering, ensuring that the history and input query are
   correctly integrated.
 

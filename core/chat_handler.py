@@ -235,13 +235,20 @@ class ChatHandler:
             question answering.
         """
         logger.info('Initializing prompts ...')
-        # @todo: Initialize contextualize prompt template using ChatPromptTemplate
+        # Initialize contextualize prompt template using ChatPromptTemplate
         contextualize_system_prompt = config['contextualize']
-        self._contextualize_prompt_template = None
+        self._contextualize_prompt_template = ChatPromptTemplate.from_messages([
+            ("system", contextualize_system_prompt),
+            MessagesPlaceholder("chat_history"),
+            ("human", "{input}")
+        ])
 
-        # @todo: Initialize question answer prompt template using ChatPromptTemplate
+        # Initialize question answer prompt template using ChatPromptTemplate
         qa_system_prompt = config['qa']
-        self._qa_prompt_template = None
+        self._qa_prompt_template = ChatPromptTemplate.from_messages([
+            ("system", qa_system_prompt),
+            ("human", "{input}")
+        ])
 
     def __initialize_chain(self) -> None:
         """
