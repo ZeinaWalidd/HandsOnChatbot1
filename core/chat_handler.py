@@ -144,8 +144,12 @@ class ChatHandler:
         model_kwargs = {'device': 'cpu', "local_files_only": True}
         encode_kwargs = {'normalize_embeddings': False}
 
-        # @Todo: Initialize Embedding Model using configurations
-        self._embedding_model = None
+        # Initialize Embedding Model using configurations
+        self._embedding_model = HuggingFaceEmbeddings(
+            model_path=model_path, 
+            model_kwargs=model_kwargs, 
+            encode_kwargs=encode_kwargs
+        )
 
     def __load_documents(self, docs_dir: str) -> None:
         """

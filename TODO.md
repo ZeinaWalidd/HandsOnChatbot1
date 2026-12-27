@@ -31,7 +31,7 @@ We are mainly going to implement some snippets of code in the `ChatHandler` clas
 
 ### Embedding Model Initialization
 
-- [ ] **Initialize Embedding Model using configurations**  
+- [x] **Initialize Embedding Model using configurations**  
   Finalize the embedding model initialization using HuggingFaceEmbeddings with the necessary model path and
   configuration options.
     -
