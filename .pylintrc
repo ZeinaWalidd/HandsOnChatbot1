@@ -1,0 +1,71 @@
+[MASTER]
+# Specify additional built-ins
+additional-builtins=asyncio
+
+# Specify additional plugins
+load-plugins=
+            pylint.extensions.check_elif,
+
+# Specify directories to ignore
+ignore=.git,__pycache__,migrations,scripts
+
+# Specify packages to whitelist
+extension-pkg-whitelist=PyQt5,PyQt4
+
+# Specify the maximum number of parents for a class
+max-parents=10
+
+# Specify the maximum number of arguments for a function
+max-args=8
+suggestion-mode=yes
+py-version = 3.8.0
+clear-cache-post-run=yes
+
+[MESSAGES CONTROL]
+enable=all
+# Disable certain message types
+disable=attribute-defined-outside-init,useless-parent-delegation,missing-module-docstring,unnecessary-pass,consider-iterating-dictionary,consider-using-dict-items,singleton-comparison,eval-used,signature-differs,no-else-return,unused-wildcard-import,wildcard-import,too-few-public-methods,super-with-arguments,too-many-instance-attributes,too-many-arguments,not-callable,too-many-locals
+# Enable certain message types
+generated-members=numpy.*, torch.*
+# Adjust severity levels for certain message types
+notes=TODO:WARNING
+
+[REPORTS]
+# Set the output format. Available formats are text, parseable, colorized, msvs
+# (visual studio) and html. You can also give a reporter class, eg
+# mypackage.mymodule.MyReporterClass.
+output-format=text
+
+# Tells whether to display a full report or only the messages
+reports=yes
+
+# Activate the evaluation score.
+score=yes
+
+[FORMAT]
+# Specify the output format for the messages
+output-format=colorized
+single-line-if-stmt=no
+single-line-class-stmt=no
+indent-string='    '
+indent-after-paren=4
+function-naming-style=snake_case
+variable-naming-style=snake_case
+method-naming-style=snake_case
+class-attribute-naming-style=snake_case
+module-naming-style=any
+class-naming-style=PascalCase
+class-const-naming-style=UPPER_CASE
+
+# Specify the maximum line length
+max-line-length=120
+
+[DESIGN]
+# Specify the maximum number of attributes for a class
+max-attributes=15
+
+# Specify the minimum number of public methods for a class
+min-public-methods=3
+
+[BASIC]
+method-rgx=[a-z_][a-z0-9_]{1,50}$

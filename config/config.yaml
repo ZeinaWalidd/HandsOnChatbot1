@@ -1,0 +1,52 @@
+ui:
+  logo-path: 'logo.png'
+  chat-input-message: 'Message Chatbot ...'
+  streaming-delay: 0.005
+
+handler:
+  verbose: True
+
+  data:
+    path: './data/docs'
+    splitter:
+      chunk_size: 1000
+      chunk_overlap: 150
+
+  prompt:
+    contextualize: |
+      Given a chat history and the latest user question \
+      which might reference context in the chat history, formulate a standalone question \
+      which can be understood without the chat history. Do NOT answer the question, \
+      just reformulate it if needed and otherwise return it as is.
+    qa: |
+      You are an assistant for question-answering tasks.
+      Use the following pieces of context to answer the question at the end.
+      If you don't know the answer or the context doesn't contain the answer, just say that you don't know, don't try to make up an answer. 
+      Use three sentences maximum. Keep the answer as concise as possible. 
+      {context}
+      Question: {input}
+      Helpful Answer:
+
+  resources:
+    llm:
+      model:
+        path: './models/llm'
+        name: 'gemma-2-9b-it-Q5_K_M.gguf'
+      temperature: 0.2
+      max_tokens: 100
+      backend: 'llamacpp'
+      llamacpp:
+        use_mmap: False
+        n_gpu_layers: 8
+        n_batch: 100
+        verbose: True
+        streaming: True
+
+    embedding:
+      model:
+        path: './models/embedding'
+        name: 'sentence-transformers/paraphrase-distilroberta-base-v1'
+
+    vector-store:
+      type: 'faiss'
+      k: 2

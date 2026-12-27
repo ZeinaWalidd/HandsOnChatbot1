@@ -1,0 +1,29 @@
+---
+
+stages:
+  - test
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+.job: &job
+  image: acai-python
+  tags:
+    - acai-misc
+  before_script:
+    - python --version
+    - pip install --cache-dir=$DIR_CACHE -r requirements.txt
+  cache:
+    paths:
+      - ${DIR_CACHE}
+
+test:lint:
+  <<: *job
+  stage: test
+  script:
+    - export PYTHONPATH="${PYTHONPATH}:$(find $(pwd)/services -maxdepth 1 -type d | tr '\n' ':')"
+    - pylint deploy.py --fail-under=10 --rcfile=.pylintrc
+    - pylint services/ --fail-under=10 --rcfile=.pylintrc
+
+sast:
+  stage: test
