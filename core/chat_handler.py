@@ -109,11 +109,21 @@ class ChatHandler:
         use_mmap = llamacpp_config.get('use_mmap')
         n_gpu_layers = llamacpp_config.get('n_gpu_layers')
         n_batch = llamacpp_config.get('n_batch')
-        verbose = llamacpp_config.get('llamacpp')
-        streaming = llamacpp_config.get('llamacpp')
+        verbose = llamacpp_config.get('verbose')
+        streaming = llamacpp_config.get('streaming')
 
-        # @Todo: Initialize LLM using configurations
-        self._llm = None
+        # Initialize LLM using configurations
+        self._llm = LlamaCpp(
+            model_path=model_path, 
+            temperature=temperature, 
+            max_tokens=max_tokens, 
+            n_ctx=n_ctx, 
+            use_mmap=use_mmap, 
+            n_gpu_layers=n_gpu_layers, 
+            n_batch=n_batch, 
+            verbose=verbose, 
+            streaming=streaming
+        )
 
     def __initialize_embedding_model(self, config: Dict[str, Any]) -> None:
         """

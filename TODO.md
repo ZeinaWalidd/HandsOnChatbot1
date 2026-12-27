@@ -22,7 +22,7 @@ We are mainly going to implement some snippets of code in the `ChatHandler` clas
 
 ### LLM Initialization
 
-- [ ] **Initialize LLM using configurations**  
+- [x] **Initialize LLM using configurations**  
   Complete the initialization of the LlamaCpp-based large language model (LLM) with the configurations provided (e.g.,
   model path, temperature, max tokens, etc.).
     - Resource: https://python.langchain.com/docs/integrations/llms/llamacpp/
