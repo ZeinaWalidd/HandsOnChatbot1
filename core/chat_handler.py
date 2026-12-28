@@ -13,7 +13,7 @@ from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain_community.vectorstores import FAISS
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage, AIMessage, BaseMessage
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.llms.llamacpp import LlamaCpp
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -37,9 +37,6 @@ class ChatHandler:
         """
         resources_config = config['resources']
 
-        # Initialize chat history
-        self._chat_history = []
-
         # Initialize and load models
         self.__initialize_embedding_model(resources_config['embedding'])
         self.__initialize_llm(resources_config['llm'])
@@ -54,20 +51,26 @@ class ChatHandler:
         self.__initialize_prompts(config['prompt'])
         self.__initialize_chain()
 
-    def chat(self, prompt: str) -> str:
+    def chat(self, prompt: str, chat_history: list[BaseMessage] | None = None) -> str:
         """
         Processes a user's input, retrieves relevant documents, generates a response, and logs the conversation.
 
         Args:
             prompt (str): The user's input query or message.
+            chat_history (list): The conversation history.
 
         Returns:
             str: The AI-generated response based on the input and chat history.
         """
+
+        if chat_history is None:
+            chat_history = []
+
+
         # Invoke Chain using input variables
         response = self._retrieval_chain.invoke({
             "input": prompt,
-            "chat_history": self._chat_history
+            "chat_history": chat_history
         })
 
         # Log user input
@@ -83,7 +86,7 @@ class ChatHandler:
             logger.info('Relevant Document %d: %s', i, doc)
 
         # Update chat history
-        self.__update_chat_history(prompt, answer)
+        self.__update_chat_history(prompt, answer, chat_history)
 
         # Return the response
         return answer
@@ -278,13 +281,14 @@ class ChatHandler:
             self._qa_chain
         )  
 
-    def __update_chat_history(self, user_input: str, response: str) -> None:
+    def __update_chat_history(self, user_input: str, response: str, chat_history: list[BaseMessage]) -> None:
         """
-        Updates the chat history with the latest user input and response.
+        Updates the provided chat history with the latest user input and response.
 
         Args:
             user_input (str): The user's input or query.
             response (str): The AI-generated response to the user's input.
+            chat_history (list): The conversation history to update.
         """
-        self._chat_history.append(HumanMessage(content=user_input))
-        self._chat_history.append(AIMessage(content=response))
+        chat_history.append(HumanMessage(content=user_input))
+        chat_history.append(AIMessage(content=response))

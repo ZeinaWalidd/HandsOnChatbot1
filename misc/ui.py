@@ -8,11 +8,12 @@ All rights reserved.
 
 import os
 import time
+import uuid
+import requests
 import streamlit as st
 
 from logger.setup import setup_logger
-from core import ChatHandler
-from config.base import UI_CONFIG, HANDLER_CONFIG
+from config.base import UI_CONFIG
 
 
 def main():
@@ -25,8 +26,8 @@ def main():
     """
 
     # @todo: Fix this
-    if "chat_handler" not in st.session_state:
-        st.session_state.chat_handler = ChatHandler(config=HANDLER_CONFIG)
+    if "session_id" not in st.session_state:
+        st.session_state.session_id = str(uuid.uuid4())
 
     if "input_disabled" not in st.session_state:
         st.session_state.input_disabled = False
@@ -63,27 +64,45 @@ def main():
     if st.session_state.input_disabled:
         # Display assistant response in chat message container
         with st.chat_message("assistant"):
-            # @todo: Fix this
-            response = "How can I help you?"
-            response = st.session_state.chat_handler.chat(prompt=st.session_state.messages[-1]['content'])
+            try:
+                response = requests.post(
+                    "http://127.0.0.1:8000/chat",
+                    json={
+                        "session_id": st.session_state.session_id,
+                        "message": st.session_state.messages[-1]["content"]
+                    },
+                    timeout=600
+                )
 
-            # Visualize streaming response
-            message_placeholder = st.empty()
-            full_response = []
-            for ch in response:
-                full_response.append(ch)
-                message_placeholder.markdown(''.join(full_response) + "▌")  # Add a blinking cursor to simulate typing
-                time.sleep(UI_CONFIG['streaming-delay'])  # @todo: Read from config or remove if not needed
+                response.raise_for_status()
+                answer = response.json()["answer"].strip()
 
-            full_response = ''.join(full_response)
-            message_placeholder.markdown(full_response)
+                message_placeholder = st.empty()
+                full_response = []
 
-            # Add assistant response to chat history
-            st.session_state.messages.append({"role": "assistant", "content": full_response})
+                for ch in answer:
+                    full_response.append(ch)
+                    message_placeholder.markdown(
+                        ''.join(full_response) + "▌"
+                    )
+                    time.sleep(UI_CONFIG['streaming-delay'])
 
-            # Re-enable input here
-            st.session_state.input_disabled = False
-            st.rerun()
+                full_response = ''.join(full_response)
+
+                message_placeholder.markdown(full_response)
+
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": full_response
+                })
+
+            except requests.RequestException as error:
+                st.error(f"Could not communicate with the backend: {error}")
+
+            finally:
+                st.session_state.input_disabled = False
+                st.rerun()
+
 
 
 if __name__ == "__main__":
