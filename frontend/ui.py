@@ -12,9 +12,8 @@ import uuid
 import requests
 import streamlit as st
 
-from logger.setup import setup_logger
-from config.base import UI_CONFIG
-
+from app.core.logging.setup import setup_logger
+from app.core.config import UI_CONFIG
 
 def main():
     """
@@ -66,7 +65,7 @@ def main():
         with st.chat_message("assistant"):
             try:
                 response = requests.post(
-                    "http://127.0.0.1:8000/chat",
+                    "http://127.0.0.1:8000/v1/chat",
                     json={
                         "session_id": st.session_state.session_id,
                         "message": st.session_state.messages[-1]["content"]

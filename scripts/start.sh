@@ -12,4 +12,4 @@ All rights reserved.
 #==============================================================================
 
 export PYTHONPATH="."
-streamlit run ./misc/ui.py
+streamlit run ./frontend/ui.py

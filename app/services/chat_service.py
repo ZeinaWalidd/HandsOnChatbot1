@@ -17,7 +17,7 @@ from langchain_core.messages import HumanMessage, AIMessage, BaseMessage
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.llms.llamacpp import LlamaCpp
 from langchain_huggingface import HuggingFaceEmbeddings
-from logger.setup import logger
+from app.core.logging.setup import logger
 
 
 class ChatHandler:
@@ -51,7 +51,7 @@ class ChatHandler:
         self.__initialize_prompts(config['prompt'])
         self.__initialize_chain()
 
-    def chat(self, prompt: str, chat_history: list[BaseMessage] | None = None) -> str:
+    def chat(self, prompt: str, chat_history: list[BaseMessage] | None = None) -> dict:
         """
         Processes a user's input, retrieves relevant documents, generates a response, and logs the conversation.
 
@@ -60,7 +60,7 @@ class ChatHandler:
             chat_history (list): The conversation history.
 
         Returns:
-            str: The AI-generated response based on the input and chat history.
+            dict: A dictionary containing the generated answer and its citations.
         """
 
         if chat_history is None:
@@ -76,20 +76,37 @@ class ChatHandler:
         # Log user input
         logger.info('User input: %s', prompt)
 
+        retrieved_documents = response.get("context", [])
+        citations = []
+
+        for document in retrieved_documents:
+            metadata = document.metadata
+
+            citation = {
+                "document_id": metadata.get("document_id", "unknown"),
+                "filename": metadata.get("filename", "unknown"),
+                "page": metadata.get("page")
+            }
+
+            if citation not in citations:
+                citations.append(citation)
+
         # Log response
         answer = response.get('answer', '')
         logger.info('Response: %s', answer)
 
-        # Log each relevant document in the list
-        relevant_documents = response.get('context', [])
-        for i, doc in enumerate(relevant_documents, 1):
-            logger.info('Relevant Document %d: %s', i, doc)
+        # Log each retrieved document in the list
+        for i, doc in enumerate(retrieved_documents, 1):
+            logger.info('Retrieved Document %d: %s', i, doc)
 
         # Update chat history
         self.__update_chat_history(prompt, answer, chat_history)
 
         # Return the response
-        return answer
+        return {
+            "answer": answer,
+            "citations": citations
+        }
 
     def __initialize_llm(self, config: Dict[str, Any]) -> None:
         """
@@ -180,6 +197,10 @@ class ChatHandler:
                 # Load document
                 documents = loader.load()
 
+                for document in documents:
+                    document.metadata["filename"] = filename
+                    document.metadata["document_id"] = filename
+
                 # Append to _docs
                 self._docs.extend(documents)
 
@@ -198,7 +219,7 @@ class ChatHandler:
 
         # Split documents using RecursiveCharacterTextSplitter
         # Initialize splitter
-        text_splitter = RecursiveCharacterTextSplitter(
+        self._text_splitter = RecursiveCharacterTextSplitter(
                     chunk_size=chunk_size,
                     chunk_overlap=chunk_overlap,
                     separators=separators,
@@ -206,10 +227,51 @@ class ChatHandler:
                 )
 
         # Split documents
-        self._docs = text_splitter.split_documents(self._docs)
+        self._docs = self._text_splitter.split_documents(self._docs)
 
         logger.info('Length of loaded documents [after splitting]: %s', len(self._docs))
         logger.info('Sample document [after splitting]: %s', self._docs[0])
+
+    def ingest_document(self, file_path: str, document_id: str, filename: str) -> int:
+        """
+        Loads, splits, and adds a PDF document to the existing vector store.
+
+        Args:
+            file_path (str): Path to the PDF document.
+
+        Returns:
+            int: Number of chunks added to the vector store.
+        """
+
+        logger.info("Ingesting document: %s", file_path)
+
+        # Load PDF pages
+        loader = PyPDFLoader(file_path)
+        documents = loader.load()
+
+        if not documents:
+            raise ValueError("The PDF contains no readable pages.")
+
+        # Split documents into chunks
+        chunks = self._text_splitter.split_documents(documents)
+
+        if not chunks:
+            raise ValueError("No text chunks could be extracted from the PDF.")
+
+        # Attach document metadata to each chunk
+        for chunk in chunks:
+            chunk.metadata["document_id"] = document_id
+            chunk.metadata["filename"] = filename
+
+        # Add chunks to the existing FAISS vector store
+        self._vector_store.add_documents(chunks)
+
+        # Update the in-memory document collection
+        self._docs.extend(chunks)
+
+        logger.info("Successfully added %d chunks.", len(chunks))
+
+        return len(chunks)
 
     def __initialize_retriever(self, config: Dict[str, Any]) -> None:
         """
@@ -292,3 +354,36 @@ class ChatHandler:
         """
         chat_history.append(HumanMessage(content=user_input))
         chat_history.append(AIMessage(content=response))
+
+
+    def search(self, query: str, k: int = 3) -> list[dict]:
+        """
+        Searches the FAISS vector store for relevant document chunks.
+
+        Args:
+            query (str): The user's search query.
+            k (int): Maximum number of chunks to retrieve.
+
+        Returns:
+            list[dict]: Retrieved chunks and their metadata.
+        """
+
+        results = self._vector_store.similarity_search_with_score(
+            query,
+            k=k
+        )
+
+        search_results = []
+
+        for document, score in results:
+            metadata = document.metadata
+
+            search_results.append({
+                "content": document.page_content,
+                "document_id": metadata.get("document_id", "unknown"),
+                "filename": metadata.get("filename", "unknown"),
+                "page": metadata.get("page"),
+                "score": float(score)
+            })
+
+        return search_results

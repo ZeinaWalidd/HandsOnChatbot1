@@ -5,15 +5,19 @@ This file is part of Hands-On Chatbot.
 
 All rights reserved.
 """
+from pathlib import Path
 
 import yaml
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "config.yaml"
+
 # Load the configuration file
-with open('./config/config.yaml', 'r') as file:
+with CONFIG_PATH.open("r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
 
 
-def get_section(section_name, default=None):
+def get_section(section_name: str, default: dict | None = None) -> dict:
     """
     Retrieve a specific section of the configuration.
 
@@ -29,5 +33,5 @@ def get_section(section_name, default=None):
 
 
 # Accessing the configuration sections
-UI_CONFIG = get_section('ui')
-HANDLER_CONFIG = config.get('handler')
+UI_CONFIG = get_section("ui")
+HANDLER_CONFIG = get_section("handler")
