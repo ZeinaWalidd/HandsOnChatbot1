@@ -1,0 +1,27 @@
+[
+    {
+        "question": "What is machine learning?",
+        "expected_answer": "Machine learning is a field of artificial intelligence that enables systems to learn from data.",
+        "expected_source": "MachineLearning-Lecture01.pdf"
+    },
+    {
+        "question": "What is supervised learning?",
+        "expected_answer": "Supervised learning uses labeled training data to learn a mapping between inputs and outputs.",
+        "expected_source": "MachineLearning-Lecture01.pdf"
+    },
+    {
+        "question": "What is unsupervised learning?",
+        "expected_answer": "Unsupervised learning identifies patterns or structures in data without labeled outputs.",
+        "expected_source": "MachineLearning-Lecture01.pdf"
+    },
+    {
+        "question": "What is logistic regression?",
+        "expected_answer": "Logistic regression is a classification algorithm that models the probability of a discrete outcome.",
+        "expected_source": "MachineLearning-Lecture03.pdf"
+    },
+    {
+        "question": "What is classification?",
+        "expected_answer": "Classification is a supervised learning task that predicts discrete categories or labels.",
+        "expected_source": "MachineLearning-Lecture03.pdf"
+    }
+]

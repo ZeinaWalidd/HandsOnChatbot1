@@ -136,3 +136,126 @@ def test_get_unknown_document(tmp_path, monkeypatch):
 
         assert response.status_code == 404
         assert response.json()["detail"] == "Document not found."
+
+def test_upload_non_pdf_file(tmp_path, monkeypatch):
+    monkeypatch.setitem(
+        HANDLER_CONFIG["data"],
+        "path",
+        str(tmp_path)
+    )
+
+    monkeypatch.setattr(
+        "app.api.main.ChatHandler",
+        MagicMock
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/documents",
+            files={
+                "file": (
+                    "test.txt",
+                    b"Hello world",
+                    "text/plain"
+                )
+            }
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Only PDF files are allowed."
+
+def test_upload_invalid_pdf(tmp_path, monkeypatch):
+    monkeypatch.setitem(
+        HANDLER_CONFIG["data"],
+        "path",
+        str(tmp_path)
+    )
+
+    monkeypatch.setattr(
+        "app.api.main.ChatHandler",
+        MagicMock
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/documents",
+            files={
+                "file": (
+                    "fake.pdf",
+                    b"This is not a PDF",
+                    "application/pdf"
+                )
+            }
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid PDF file."
+
+def test_chat_endpoint(monkeypatch):
+    mock_handler = MagicMock()
+    mock_handler.chat.return_value = {
+        "answer": "Machine learning is a field of AI.",
+        "citations": [
+            {
+                "document_id": "doc-123",
+                "filename": "lecture.pdf",
+                "page": 5
+            }
+        ]
+    }
+
+    monkeypatch.setattr(
+        "app.api.main.ChatHandler",
+        MagicMock(return_value=mock_handler)
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/chat",
+            json={
+                "session_id": "test-session",
+                "message": "What is machine learning?"
+            }
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["answer"] == "Machine learning is a field of AI."
+    assert len(data["citations"]) == 1
+    assert data["citations"][0]["filename"] == "lecture.pdf"
+
+def test_search_endpoint(monkeypatch):
+    mock_handler = MagicMock()
+    mock_handler.search.return_value = [
+        {
+            "content": "Machine learning is a branch of AI.",
+            "document_id": "doc-123",
+            "filename": "lecture.pdf",
+            "page": 5,
+            "score": 0.42
+        }
+    ]
+
+    monkeypatch.setattr(
+        "app.api.main.ChatHandler",
+        MagicMock(return_value=mock_handler)
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/search",
+            json={
+                "query": "What is machine learning?",
+                "k": 3
+            }
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data["results"]) == 1
+    assert data["results"][0]["filename"] == "lecture.pdf"
+    assert data["results"][0]["score"] == 0.42

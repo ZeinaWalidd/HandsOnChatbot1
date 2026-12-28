@@ -1,0 +1,75 @@
+{
+    "total_questions": 5,
+    "successful_retrievals": 5,
+    "retrieval_hit_rate": 1.0,
+    "results": [
+        {
+            "question": "What is machine learning?",
+            "expected_source": "MachineLearning-Lecture01.pdf",
+            "retrieved_sources": [
+                "MachineLearning-Lecture01.pdf"
+            ],
+            "source_found": true,
+            "scores": [
+                40.19693374633789,
+                40.475311279296875,
+                42.30595397949219
+            ]
+        },
+        {
+            "question": "What is supervised learning?",
+            "expected_source": "MachineLearning-Lecture01.pdf",
+            "retrieved_sources": [
+                "MachineLearning-Lecture01.pdf",
+                "MachineLearning-Lecture02.pdf"
+            ],
+            "source_found": true,
+            "scores": [
+                46.86077117919922,
+                47.472232818603516,
+                52.743736267089844
+            ]
+        },
+        {
+            "question": "What is unsupervised learning?",
+            "expected_source": "MachineLearning-Lecture01.pdf",
+            "retrieved_sources": [
+                "MachineLearning-Lecture01.pdf",
+                "MachineLearning-Lecture02.pdf"
+            ],
+            "source_found": true,
+            "scores": [
+                55.9770393371582,
+                56.048736572265625,
+                58.56205749511719
+            ]
+        },
+        {
+            "question": "What is logistic regression?",
+            "expected_source": "MachineLearning-Lecture03.pdf",
+            "retrieved_sources": [
+                "MachineLearning-Lecture03.pdf"
+            ],
+            "source_found": true,
+            "scores": [
+                48.0789794921875,
+                48.597469329833984,
+                48.856544494628906
+            ]
+        },
+        {
+            "question": "What is classification?",
+            "expected_source": "MachineLearning-Lecture03.pdf",
+            "retrieved_sources": [
+                "MachineLearning-Lecture02.pdf",
+                "MachineLearning-Lecture03.pdf"
+            ],
+            "source_found": true,
+            "scores": [
+                54.339420318603516,
+                55.46672058105469,
+                56.13031005859375
+            ]
+        }
+    ]
+}
