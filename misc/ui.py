@@ -36,7 +36,7 @@ def main():
         st.session_state.messages = []
 
     # Insert logo
-    logo_path = os.path.join(os.path.dirname(__file__), 'logo.png')  # @todo: Read from config
+    logo_path = os.path.join(os.path.dirname(__file__), UI_CONFIG['logo-path'])
     st.image(logo_path)
 
     # Display chat messages from history on app rerun
@@ -45,8 +45,8 @@ def main():
             st.markdown(message["content"])
 
     # Accept user input
-    if prompt := st.chat_input("Message Chatbot ...",
-                               disabled=st.session_state.input_disabled):  # @todo: Read from config
+    if prompt := st.chat_input(UI_CONFIG['chat-input-message'],
+                               disabled=st.session_state.input_disabled):
         # Disable input here
         st.session_state.input_disabled = True
 
@@ -73,7 +73,7 @@ def main():
             for ch in response:
                 full_response.append(ch)
                 message_placeholder.markdown(''.join(full_response) + "▌")  # Add a blinking cursor to simulate typing
-                time.sleep(0.005)  # @todo: Read from config or remove if not needed
+                time.sleep(UI_CONFIG['streaming-delay'])  # @todo: Read from config or remove if not needed
 
             full_response = ''.join(full_response)
             message_placeholder.markdown(full_response)
