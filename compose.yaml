@@ -1,13 +1,30 @@
 services:
-  chatbot:
+  api:
     build: .
-    container_name: hands-on-chatbot
+    container_name: hands-on-chatbot-api
+
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./models:/app/models:ro
+      - ./data/docs:/app/data/docs
+      - ./config:/app/config:ro
+
+    restart: unless-stopped
+
+  frontend:
+    build: .
+    container_name: hands-on-chatbot-frontend
+
+    command: streamlit run frontend/ui.py --server.address=0.0.0.0 --server.port=8501
 
     ports:
       - "8501:8501"
 
-    volumes:
-      - ./models:/app/models:ro
-      - ./data/docs:/app/data/docs:ro
+    depends_on:
+      - api
 
     restart: unless-stopped

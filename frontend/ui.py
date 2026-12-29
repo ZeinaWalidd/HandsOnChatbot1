@@ -65,7 +65,7 @@ def main():
         with st.chat_message("assistant"):
             try:
                 response = requests.post(
-                    "http://127.0.0.1:8000/v1/chat",
+                    "http://api:8000/v1/chat",
                     json={
                         "session_id": st.session_state.session_id,
                         "message": st.session_state.messages[-1]["content"]
