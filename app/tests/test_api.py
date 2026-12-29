@@ -94,6 +94,7 @@ def test_get_document(tmp_path, monkeypatch):
     
     with TestClient(app) as client:
         mock_handler = MagicMock()
+        mock_handler.ingest_document.return_value = 10
         app.state.chat_handler = mock_handler
 
         upload_response = client.post(

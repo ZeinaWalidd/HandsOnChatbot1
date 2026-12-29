@@ -8,9 +8,19 @@ RUN apt-get update && apt-get install -y \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Install locally downloaded CPU-only PyTorch
+COPY docker-wheels/ /tmp/docker-wheels/
+
+RUN pip install --no-cache-dir /tmp/docker-wheels/*.whl \
+    && rm -rf /tmp/docker-wheels
+
+# Install the remaining project dependencies
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir \
+    --default-timeout=300 \
+    --retries=10 \
+    -r requirements.txt
 
 COPY . .
 

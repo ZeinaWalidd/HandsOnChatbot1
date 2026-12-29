@@ -15,7 +15,7 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import HumanMessage, AIMessage, BaseMessage
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.llms.llamacpp import LlamaCpp
+from langchain_community.chat_models.llamacpp import ChatLlamaCpp
 from langchain_huggingface import HuggingFaceEmbeddings
 from app.core.logging.setup import logger
 
@@ -92,7 +92,9 @@ class ChatHandler:
                 citations.append(citation)
 
         # Log response
-        answer = response.get('answer', '')
+        answer = response.get('answer', '').strip()
+        if not answer:
+            answer = "I don't know."
         logger.info('Response: %s', answer)
 
         # Log each retrieved document in the list
@@ -137,15 +139,15 @@ class ChatHandler:
         streaming = llamacpp_config.get('streaming')
 
         # Initialize LLM using configurations
-        self._llm = LlamaCpp(
-            model_path=model_path, 
-            temperature=temperature, 
-            max_tokens=max_tokens, 
-            n_ctx=n_ctx, 
-            use_mmap=use_mmap, 
-            n_gpu_layers=n_gpu_layers, 
-            n_batch=n_batch, 
-            verbose=verbose, 
+        self._llm = self._llm = ChatLlamaCpp(
+            model_path=model_path,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            n_ctx=n_ctx,
+            use_mmap=use_mmap,
+            n_gpu_layers=n_gpu_layers,
+            n_batch=n_batch,
+            verbose=verbose,
             streaming=streaming
         )
 
@@ -307,16 +309,15 @@ class ChatHandler:
         # Initialize contextualize prompt template using ChatPromptTemplate
         contextualize_system_prompt = config['contextualize']
         self._contextualize_prompt_template = ChatPromptTemplate.from_messages([
-            ("system", contextualize_system_prompt),
             MessagesPlaceholder("chat_history"),
-            ("human", "{input}")
+            ("human", contextualize_system_prompt + "\n\nQuestion: {input}")
         ])
 
         # Initialize question answer prompt template using ChatPromptTemplate
         qa_system_prompt = config['qa']
         self._qa_prompt_template = ChatPromptTemplate.from_messages([
-            ("system", qa_system_prompt),
-            ("human", "{input}")
+            MessagesPlaceholder("chat_history"),
+            ("human", qa_system_prompt + "\n\nQuestion: {input}")
         ])
 
     def __initialize_chain(self) -> None:

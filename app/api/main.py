@@ -11,9 +11,23 @@ from app.schemas.search import SearchRequest, SearchResponse
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, Request, HTTPException, Depends
+from sqlalchemy.orm import Session
+from langchain_core.messages import HumanMessage, AIMessage
+
+
 from app.schemas.chat import ChatRequest, ChatResponse
 
+from app.db.database import get_db
+from app.repositories.document_repository import (
+    create_document,
+    get_document
+)
+from app.repositories.chat_repository import (
+    get_or_create_session,
+    get_chat_history,
+    save_message
+)
 from app.services.chat_service import ChatHandler
 from app.core.config import HANDLER_CONFIG
 from app.core.logging.setup import logger, setup_logger
@@ -24,15 +38,11 @@ async def lifespan(app: FastAPI):
     # Application startup
     setup_logger()
     app.state.chat_handler = ChatHandler(config=HANDLER_CONFIG)
-    app.state.chat_sessions = {}
-    app.state.documents = {}
 
     yield
 
     # Application shutdown
     del app.state.chat_handler
-    del app.state.chat_sessions
-    del app.state.documents
 
 
 app = FastAPI(
@@ -66,7 +76,11 @@ def readiness_check(request: Request):
 
 
 @app.post("/v1/chat", response_model=ChatResponse)
-def chat(request: ChatRequest, app_request: Request) -> ChatResponse:
+def chat(
+    request: ChatRequest,
+    app_request: Request,
+    db: Session = Depends(get_db)
+) -> ChatResponse:
 
     chat_handler = app_request.app.state.chat_handler
 
@@ -76,19 +90,52 @@ def chat(request: ChatRequest, app_request: Request) -> ChatResponse:
             detail="Chatbot is not available"
         )
 
-    chat_history = app_request.app.state.chat_sessions.setdefault(
-        request.session_id, []
-    )
-
     try:
+        # Find the session or create it
+        get_or_create_session(db, request.session_id)
+
+        # Retrieve previous messages from PostgreSQL
+        stored_messages = get_chat_history(db, request.session_id)
+
+        # Convert database messages into LangChain messages
+        chat_history = []
+
+        for message in stored_messages:
+            if message.role == "user":
+                chat_history.append(
+                    HumanMessage(content=message.content)
+                )
+            elif message.role == "assistant":
+                chat_history.append(
+                    AIMessage(content=message.content)
+                )
+
+        # Generate the response
         result = chat_handler.chat(
             prompt=request.message,
             chat_history=chat_history
         )
 
-        
+        answer = result["answer"].strip()
+
+        # Save the new user message
+        save_message(
+            db=db,
+            session_id=request.session_id,
+            role="user",
+            content=request.message
+        )
+
+        # Save the assistant response
+        save_message(
+            db=db,
+            session_id=request.session_id,
+            role="assistant",
+            content=answer
+        )
+
         return ChatResponse(
-            answer=result["answer"].strip(),
+            answer=answer,
             citations=result["citations"]
         )
 
@@ -100,11 +147,11 @@ def chat(request: ChatRequest, app_request: Request) -> ChatResponse:
             detail="An error occurred while generating the response"
         )
 
-
 @app.post("/v1/documents", response_model=DocumentResponse)
 def upload_document(
     request: Request,
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
 ) -> DocumentResponse:
 
     # Validate file extension
@@ -170,7 +217,13 @@ def upload_document(
             chunk_count=chunk_count
         )
 
-        request.app.state.documents[document_id] = document
+        create_document(
+            db=db,
+            document_id=document_id,
+            filename=filename,
+            status="ingested",
+            chunk_count=chunk_count
+        )
 
         return document
 
@@ -193,9 +246,12 @@ def upload_document(
     "/v1/documents/{document_id}",
     response_model=DocumentResponse
 )
-def get_document(document_id: UUID, request: Request) -> DocumentResponse:
+def get_document_endpoint(
+    document_id: UUID,
+    db: Session = Depends(get_db)
+) -> DocumentResponse:
 
-    document = request.app.state.documents.get(document_id)
+    document = get_document(db, document_id)
 
     if document is None:
         raise HTTPException(
@@ -203,8 +259,12 @@ def get_document(document_id: UUID, request: Request) -> DocumentResponse:
             detail="Document not found."
         )
 
-    return document
-
+    return DocumentResponse(
+        document_id=UUID(document.id),
+        filename=document.filename,
+        status=document.status,
+        chunk_count=document.chunk_count
+    )
 
 @app.post("/v1/search", response_model=SearchResponse)
 def search_documents(
